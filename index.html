@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RoadGuard AI</title>
+    <meta name="description" content="AI-powered road hazard reporting and community safety platform for Bangalore.">
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+
+        <!-- Top Navigation Bar -->
+        <header class="top-nav glass-panel">
+            <div class="nav-left">
+                <i class="fa-solid fa-shield-halved text-blue"></i>
+            </div>
+            <div class="nav-center">
+                <h1>Bangalore Smart Roads</h1>
+            </div>
+            <div class="nav-right">
+                <i class="fa-regular fa-moon theme-toggle" id="theme-toggle" style="margin-right: 15px;"
+                    title="Toggle Dark Mode"></i>
+                <i class="fa-regular fa-bell"></i>
+                <span class="notification-badge"></span>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+
+            <!-- VIEW 1: Live Hazard Map -->
+            <section id="view-map" class="view active">
+                <div class="map-background">
+                    <!-- Hazard Pins — each carries data about the hazard -->
+                    <div class="pin pin-red" style="top: 30%; left: 40%;"
+                        data-id="pin-1"
+                        data-label="Severe Pothole"
+                        data-score="92"
+                        data-severity="Severe"
+                        data-location="MG Road, 560001"
+                        data-time="2h ago"
+                        data-confirms="14"
+                        data-type="Pothole">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <div class="pulse"></div>
+                    </div>
+                    <div class="pin pin-yellow" style="top: 55%; left: 70%;"
+                        data-id="pin-2"
+                        data-label="Uneven Surface"
+                        data-score="45"
+                        data-severity="Moderate"
+                        data-location="Brigade Rd, 560025"
+                        data-time="5h ago"
+                        data-confirms="7"
+                        data-type="Surface">
+                        <i class="fa-solid fa-location-dot"></i>
+                    </div>
+                    <div class="pin pin-green" style="top: 70%; left: 20%;"
+                        data-id="pin-3"
+                        data-label="Minor Crack"
+                        data-score="22"
+                        data-severity="Low"
+                        data-location="Koramangala, 560034"
+                        data-time="1d ago"
+                        data-confirms="3"
+                        data-type="Crack">
+                        <i class="fa-solid fa-location-dot"></i>
+                    </div>
+                </div>
+
+                <!-- Hazard Detail Popup (hidden by default) -->
+                <div id="map-popup-overlay" class="map-popup-overlay" style="display:none;">
+                    <div class="map-popup glass-panel">
+                        <button class="popup-close" id="popup-close-btn" aria-label="Close">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                        <div class="popup-header">
+                            <div class="popup-icon" id="popup-icon">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                            <div>
+                                <h3 id="popup-label">Severe Pothole</h3>
+                                <p id="popup-location" class="popup-meta-text">
+                                    <i class="fa-solid fa-location-dot" style="margin-right:4px;"></i>MG Road, 560001
+                                </p>
+                            </div>
+                        </div>
+                        <div class="popup-stats">
+                            <div class="popup-stat">
+                                <span class="popup-stat-value" id="popup-score">92</span>
+                                <span class="popup-stat-label">Severity</span>
+                            </div>
+                            <div class="popup-stat">
+                                <span class="popup-stat-value" id="popup-confirms">14</span>
+                                <span class="popup-stat-label">Confirmations</span>
+                            </div>
+                            <div class="popup-stat">
+                                <span class="popup-stat-value" id="popup-time">2h ago</span>
+                                <span class="popup-stat-label">Reported</span>
+                            </div>
+                        </div>
+                        <div class="popup-status-row">
+                            <span class="status-chip" id="popup-status-chip">Pending Review</span>
+                        </div>
+                        <button class="btn-confirm" id="btn-confirm-hazard">
+                            <i class="fa-solid fa-check-double"></i>
+                            I can confirm this hazard
+                        </button>
+                        <p class="popup-already" id="popup-already" style="display:none;">
+                            <i class="fa-solid fa-circle-check text-green"></i> You already confirmed this
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Floating Action Button -->
+                <button class="fab btn-primary" id="btn-report-hazard">
+                    <i class="fa-solid fa-camera"></i>
+                    <span>Report Hazard</span>
+                </button>
+
+                <!-- Bottom Panel (Map View) -->
+                <div class="bottom-panel glass-panel slide-up">
+                    <div class="panel-header">
+                        <h2>Nearby Hazards</h2>
+                    </div>
+                    <div class="hazard-cards-scroller">
+                        <div class="hazard-card" data-pin="pin-1">
+                            <div class="hazard-icon bg-red-light text-red">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                            <div class="hazard-info">
+                                <h3>Severe Pothole</h3>
+                                <p>Severity: 92/100 · <span class="text-red">14 confirms</span></p>
+                            </div>
+                            <div class="hazard-meta">
+                                <span>150m</span>
+                                <span>2h ago</span>
+                            </div>
+                        </div>
+                        <div class="hazard-card" data-pin="pin-2">
+                            <div class="hazard-icon bg-yellow-light text-yellow">
+                                <i class="fa-solid fa-road-spikes"></i>
+                            </div>
+                            <div class="hazard-info">
+                                <h3>Uneven Surface</h3>
+                                <p>Severity: 45/100 · <span class="text-yellow">7 confirms</span></p>
+                            </div>
+                            <div class="hazard-meta">
+                                <span>300m</span>
+                                <span>5h ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 2: Report Hazard Screen -->
+            <section id="view-report" class="view">
+                <!-- Hidden file inputs -->
+                <input type="file" id="photo-upload" accept="image/*" style="display: none;">
+                <input type="file" id="dashcam-upload" accept="video/*" style="display: none;">
+
+                <!-- Camera / Media Preview Area -->
+                <div class="camera-preview">
+                    <!-- Default Camera UI (shown when no media uploaded) -->
+                    <div class="camera-ui" id="camera-ui">
+                        <i class="fa-solid fa-expand camera-focus"></i>
+                        <p class="camera-hint">Align hazard within frame</p>
+                    </div>
+
+                    <!-- Uploaded Media Previews -->
+                    <img id="image-preview" style="display: none;" alt="Uploaded preview">
+                    <video id="video-preview" style="display: none;" controls autoplay muted loop playsinline></video>
+
+                    <!-- AI Bounding Box Overlay (appears after AI analysis) -->
+                    <div id="ai-bounding-box" class="ai-bounding-box" style="display: none;">
+                        <span class="bounding-label" id="ai-bounding-label">Pothole 92%</span>
+                    </div>
+
+                    <!-- Preview Mode Banner (shown when media is uploaded) -->
+                    <div id="preview-banner" style="display: none; position: absolute; top: 18px; left: 50%; transform: translateX(-50%); z-index: 30; background: rgba(37,99,235,0.85); color: white; font-size: 0.8rem; font-weight: 700; padding: 6px 18px; border-radius: 999px; letter-spacing: 0.04em; backdrop-filter: blur(8px); white-space: nowrap; box-shadow: 0 4px 16px rgba(0,0,0,0.25);">
+                        <i class="fa-solid fa-eye" style="margin-right: 6px;"></i>PREVIEW
+                    </div>
+                    <div id="ai-processing-overlay" style="display: none;">
+                        <i class="fa-solid fa-microchip fa-bounce" style="margin-right: 8px; color: var(--semantic-yellow);"></i>Scanning with YOLO...
+                    </div>
+
+                    <!-- "Next" button — appears after AI finishes, lets user reveal the controls panel -->
+                    <button id="btn-continue-report" class="btn-primary" style="display: none;">
+                        <i class="fa-solid fa-arrow-right" style="margin-right: 8px;"></i>Next — View AI Report
+                    </button>
+                </div>
+
+                <!-- Report Controls Panel (upload, location, AI metrics, submit) -->
+                <div class="report-controls glass-panel" id="report-controls-panel">
+                    <!-- Capture Actions Row -->
+                    <div class="capture-actions">
+                        <button class="btn-icon outline" id="btn-upload-photo" title="Upload Gallery Photo">
+                            <i class="fa-regular fa-image"></i>
+                        </button>
+                        <button class="btn-capture" id="btn-capture">
+                            <div class="capture-inner"></div>
+                        </button>
+                        <button class="btn-icon outline" id="btn-upload-dashcam" title="Upload Dashcam Video">
+                            <i class="fa-solid fa-video"></i>
+                        </button>
+                    </div>
+
+                    <!-- Auto-filled Fields -->
+                    <div class="auto-fields">
+                        <div class="field-item">
+                            <i class="fa-solid fa-location-crosshairs text-blue"></i>
+                            <div class="field-text" style="width: 100%;">
+                                <span class="label">Location</span>
+                                <span class="value" id="location-text">MG Road Intersection, 560001</span>
+                                <input type="text" id="manual-location-input" placeholder="Enter Location"
+                                    class="manual-location-input" style="display: none;">
+                            </div>
+                        </div>
+                        <div class="field-item">
+                            <i class="fa-regular fa-clock text-blue"></i>
+                            <div class="field-text">
+                                <span class="label">Time</span>
+                                <span class="value" id="current-time">10:42 AM, Today</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Analysis Panel -->
+                    <div class="ai-analysis-panel">
+                        <div class="ai-header">
+                            <i class="fa-solid fa-robot text-blue"></i>
+                            <h3 id="ai-status-text">AI Analysis</h3>
+                        </div>
+                        <div class="ai-metrics">
+                            <div class="metric">
+                                <span class="metric-label">Severity Score</span>
+                                <div class="score-bar">
+                                    <div class="score-fill bg-red" id="ai-score-bar" style="width: 85%;"></div>
+                                </div>
+                                <span class="metric-value text-red" id="ai-score-text">85/100 Critical</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Traffic Density</span>
+                                <div class="density-indicators" id="ai-traffic-dots">
+                                    <div class="dot active"></div>
+                                    <div class="dot active"></div>
+                                    <div class="dot active"></div>
+                                    <div class="dot"></div>
+                                    <div class="dot"></div>
+                                </div>
+                                <span class="metric-value" id="ai-traffic-text">High</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn-primary full-width mt-4" id="btn-submit-report">Submit Hazard Report</button>
+                </div>
+            </section>
+
+            <!-- VIEW 3: Community Engagement Screen -->
+            <section id="view-community" class="view">
+                <div class="community-header">
+                    <h2>Community Road Guardians</h2>
+                    <p>Top reporters making our city safer</p>
+                </div>
+
+                <!-- User Level Card -->
+                <div class="user-level-card glass-panel">
+                    <div class="user-profile">
+                        <div class="avatar bg-blue-light text-blue">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <div class="user-details">
+                            <h3>Your Profile</h3>
+                            <p>Level 4: Civic Hero</p>
+                        </div>
+                        <div class="user-score">
+                            <span>1,250 pt</span>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-labels">
+                            <span>Level 4</span>
+                            <span>250 to Level 5</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill bg-green" style="width: 80%;"></div>
+                        </div>
+                    </div>
+                    <div class="badges">
+                        <div class="badge-item active"><i class="fa-solid fa-medal"></i> Civic Hero</div>
+                        <div class="badge-item"><i class="fa-solid fa-shield"></i> Road Protector</div>
+                        <div class="badge-item disabled"><i class="fa-solid fa-crown"></i> Community Guardian</div>
+                    </div>
+                </div>
+
+                <!-- Leaderboard -->
+                <div class="leaderboard glass-panel">
+                    <div class="leaderboard-item rank-1">
+                        <div class="rank">🥇</div>
+                        <div class="avatar-small"><img src="https://i.pravatar.cc/150?img=11" alt="User"></div>
+                        <div class="lb-info">
+                            <h4>Sarah Jenkins</h4>
+                            <p>142 Reports</p>
+                        </div>
+                        <div class="lb-score">15,420</div>
+                    </div>
+                    <div class="leaderboard-item rank-2">
+                        <div class="rank">🥈</div>
+                        <div class="avatar-small"><img src="https://i.pravatar.cc/150?img=12" alt="User"></div>
+                        <div class="lb-info">
+                            <h4>Ravi Kumar</h4>
+                            <p>128 Reports</p>
+                        </div>
+                        <div class="lb-score">13,900</div>
+                    </div>
+                    <div class="leaderboard-item rank-3">
+                        <div class="rank">🥉</div>
+                        <div class="avatar-small"><img src="https://i.pravatar.cc/150?img=5" alt="User"></div>
+                        <div class="lb-info">
+                            <h4>Priya Sharma</h4>
+                            <p>95 Reports</p>
+                        </div>
+                        <div class="lb-score">10,250</div>
+                    </div>
+                </div>
+
+                <!-- My Reports Section -->
+                <div class="my-reports-section">
+                    <div class="section-header">
+                        <h2>My Reports</h2>
+                        <span id="my-reports-count" class="reports-badge">0</span>
+                    </div>
+                    <div id="my-reports-list">
+                        <div class="reports-empty" id="reports-empty-state">
+                            <i class="fa-solid fa-camera-slash"></i>
+                            <p>No reports yet</p>
+                            <small>Submit a hazard to see it here</small>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="#" class="nav-item active" data-target="view-map">
+                <i class="fa-solid fa-map-location-dot"></i>
+                <span>Map</span>
+            </a>
+            <a href="#" class="nav-item" data-target="view-report">
+                <i class="fa-solid fa-camera"></i>
+                <span>Report</span>
+            </a>
+            <a href="#" class="nav-item" data-target="view-community">
+                <i class="fa-solid fa-trophy"></i>
+                <span>Community</span>
+            </a>
+        </nav>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
